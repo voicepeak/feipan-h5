@@ -1,0 +1,1466 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="一个文科生的飞盘故事：26 级广播电视学新生小恩的飞盘赛场。运动杂志风交互排版。">
+<meta name="theme-color" content="#0d110d">
+<title>别着急给文科生下定义，她先把盘接住了再说</title>
+<script>document.documentElement.classList.add('js-ready');</script>
+<style>
+  :root{
+    --sans:"PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+    --mono:"SFMono-Regular",ui-monospace,"Roboto Mono",Menlo,Consolas,"Liberation Mono",monospace;
+    --ink:#101410;
+    --ink-2:#1a211a;
+    --green-black:#0f140f;
+    --paper:#f3efe2;
+    --paper-2:#eae4d4;
+    --white:#fffdf5;
+    --lime:#c9f25b;
+    --lime-deep:#9cc52f;
+    --orange:#ff5a2a;
+    --muted:#6d6859;
+    --line:#101410;
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+  body{
+    margin:0;color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;
+    background:
+      radial-gradient(700px 520px at 88% -4%, rgba(201,242,91,.15), transparent 60%),
+      radial-gradient(620px 520px at 4% 42%, rgba(255,90,42,.10), transparent 62%),
+      repeating-linear-gradient(135deg, rgba(255,255,255,.022) 0 2px, transparent 2px 15px),
+      #0c100c;
+  }
+  body.is-locked{overflow:hidden}
+  img{max-width:100%}
+  a{color:inherit}
+  button{font:inherit;color:inherit}
+  [hidden]{display:none !important}
+  ::selection{background:var(--lime);color:var(--ink)}
+
+  /* ================= sheet ================= */
+  .sheet{
+    position:relative;width:min(520px,100%);margin:0 auto;min-height:100vh;
+    background:var(--paper);box-shadow:0 40px 100px rgba(0,0,0,.6);overflow-x:clip;
+  }
+
+  /* ================= topbar ================= */
+  .topbar{
+    position:sticky;top:0;z-index:90;display:flex;align-items:center;justify-content:space-between;gap:10px;
+    height:46px;padding:0 14px;background:rgba(12,16,12,.95);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    color:#f3f0e2;border-bottom:1px solid rgba(255,255,255,.12);
+  }
+  .topbar__brand{display:flex;align-items:center;gap:8px;font:700 10.5px/1 var(--mono);letter-spacing:.14em;color:var(--lime);white-space:nowrap}
+  .brand-dot{width:7px;height:7px;background:var(--orange);border-radius:50%;animation:pulse 2s ease-in-out infinite}
+  .topbar__now{
+    appearance:none;border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.05);color:#f3f0e2;
+    font:600 11px/1 var(--mono);letter-spacing:.03em;padding:7px 9px;border-radius:2px;cursor:pointer;
+    display:flex;align-items:center;gap:6px;max-width:60%;transition:background .2s;
+  }
+  .topbar__now:hover{background:rgba(255,255,255,.1)}
+  .topbar__now:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+  .topbar__now [data-chapter-label]{color:var(--lime);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .topbar__caret{font-size:8px;opacity:.75;transition:transform .2s}
+  .topbar__now[aria-expanded="true"] .topbar__caret{transform:rotate(180deg)}
+  .progress{position:absolute;left:0;right:0;bottom:-1px;height:3px;background:rgba(255,255,255,.08);overflow:hidden}
+  .progress__bar{width:0;height:100%;background:linear-gradient(90deg,var(--lime),var(--orange))}
+  .chapter-menu{
+    position:absolute;top:50px;right:10px;width:min(282px,calc(100% - 20px));z-index:95;padding:6px;
+    background:#121712;border:1px solid rgba(255,255,255,.18);box-shadow:0 18px 40px rgba(0,0,0,.5);
+  }
+  .chapter-menu a{display:flex;align-items:center;gap:10px;padding:10px 10px;text-decoration:none;color:#e9e5d6;font:500 13px/1.4 var(--sans);border-radius:2px}
+  .chapter-menu a span{font:700 10px/1 var(--mono);color:var(--lime);letter-spacing:.06em;min-width:28px}
+  .chapter-menu a:hover{background:rgba(255,255,255,.07)}
+  .chapter-menu a.is-active{background:var(--lime);color:var(--ink);font-weight:700}
+  .chapter-menu a.is-active span{color:var(--ink)}
+
+  /* ================= hero ================= */
+  .hero{position:relative;min-height:540px;height:min(78vh,650px);display:flex;overflow:hidden;background:#0d120d;color:#fff}
+  .hero__bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;filter:saturate(1.05) contrast(1.04)}
+  .hero__veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,12,8,.26) 0%,rgba(8,12,8,.5) 42%,rgba(8,12,8,.95) 100%)}
+  .hero__deco{position:absolute;top:58px;right:-24px;width:132px;height:auto;opacity:.95;transform:rotate(7deg);z-index:1;pointer-events:none}
+  .hero__stamp{
+    position:absolute;right:18px;top:118px;z-index:2;width:78px;height:78px;border-radius:50%;
+    background:var(--orange);color:#101410;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    border:2px solid #101410;box-shadow:3px 3px 0 #101410;transform:rotate(9deg);line-height:1;pointer-events:none;
+  }
+  .hero__stamp span{font:700 8px/1 var(--mono);letter-spacing:.12em}
+  .hero__stamp b{font:900 26px/1 var(--sans);margin:2px 0 1px;letter-spacing:-.02em}
+  .hero__inner{position:relative;z-index:2;display:flex;flex-direction:column;justify-content:space-between;width:100%;padding:18px 20px 26px}
+  .hero__toprow{display:flex;align-items:center;gap:10px}
+  .tag{display:inline-block;font:800 11px/1 var(--sans);letter-spacing:.1em;padding:7px 10px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);transform:rotate(-2deg)}
+  .tag--lime{background:var(--lime);border-color:var(--lime);color:#101410}
+  .hero__issue{font:600 9.5px/1 var(--mono);letter-spacing:.12em;color:rgba(255,255,255,.78);margin-left:auto}
+  .hero__kicker{margin:0 0 8px;font:700 11.5px/1.4 var(--mono);letter-spacing:.16em;color:var(--lime)}
+  .hero__title{margin:0;font-weight:900;font-size:clamp(29px,8.5vw,41px);line-height:1.34;letter-spacing:.005em;color:#fffdf6;text-shadow:0 2px 22px rgba(0,0,0,.4)}
+  .mark{display:inline-block;background:var(--lime);color:#101410;padding:0 5px;margin:0 1px;transform:rotate(-1.5deg);box-shadow:2px 2px 0 rgba(0,0,0,.4)}
+  .hero__foot{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:18px;padding-top:14px;border-top:1px solid rgba(255,255,255,.28)}
+  .hero__byline{margin:0;font:500 12px/1.65 var(--sans);letter-spacing:.03em;color:rgba(255,255,255,.88)}
+  .hero__go{
+    display:inline-flex;align-items:center;gap:6px;text-decoration:none;white-space:nowrap;
+    font:800 11.5px/1 var(--sans);letter-spacing:.05em;color:#101410;background:var(--lime);
+    padding:10px 12px;border:1.5px solid #101410;box-shadow:3px 3px 0 #101410;transition:transform .2s,box-shadow .2s;
+  }
+  .hero__go:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 #101410}
+
+  /* ================= ticker ================= */
+  .ticker{background:var(--lime);color:#101410;border-bottom:2px solid var(--ink);overflow:hidden;white-space:nowrap;padding:9px 0}
+  .ticker__track{display:flex;width:max-content;animation:marquee 26s linear infinite}
+  .ticker__group{display:inline-flex;align-items:center;gap:16px;padding-right:16px;font:800 12px/1 var(--sans);letter-spacing:.07em}
+  .ticker__group i{display:inline-block;width:6px;height:6px;background:var(--orange);transform:rotate(45deg);flex:none}
+
+  /* ================= intro ================= */
+  .intro{padding:28px 20px 26px;border-bottom:2px solid var(--ink)}
+  .intro__label{display:flex;align-items:center;gap:8px;margin:0 0 14px;font:700 10px/1 var(--mono);letter-spacing:.18em;color:var(--muted)}
+  .intro__label::before{content:"";width:22px;height:2px;background:var(--orange)}
+  .intro__text{font-size:16px;line-height:1.95;margin:0 0 1em;text-align:justify;text-justify:inter-ideograph}
+  .intro__big{margin:18px 0 16px;font-weight:900;font-size:clamp(21px,5.9vw,26px);line-height:1.55;letter-spacing:.005em;color:var(--ink)}
+  .intro__big em{font-style:normal;background:linear-gradient(transparent 62%, var(--lime) 62%);padding:0 2px}
+
+  /* ================= chapters ================= */
+  .chapter{padding:28px 20px 8px;position:relative}
+  .ch-head{margin-bottom:22px;padding-top:14px;border-top:2px solid var(--ink)}
+  .ch-head__row{display:flex;align-items:center;gap:11px;margin-bottom:13px;flex-wrap:wrap}
+  .ch-head__num{display:inline-block;font:900 26px/1 var(--sans);background:var(--ink);color:var(--lime);padding:7px 10px 8px;letter-spacing:.02em;box-shadow:4px 4px 0 var(--orange)}
+  .ch-head__label{font:700 10px/1.4 var(--mono);letter-spacing:.12em;color:var(--muted)}
+  .ch-head h2{margin:0;font-weight:900;font-size:clamp(23px,5.9vw,29px);line-height:1.35;letter-spacing:.005em;color:var(--ink)}
+  .chapter p,.outro > p{font-size:16px;line-height:1.95;letter-spacing:.011em;margin:0 0 1.1em;text-align:justify;text-justify:inter-ideograph}
+  .chapter .lead,.outro > .lead{font-weight:800;font-size:1.14em;line-height:1.8;letter-spacing:.012em;margin:1.5em 0}
+  .small{font-size:.87em !important;line-height:1.8 !important;color:var(--muted) !important}
+  .hl{background:linear-gradient(transparent 58%, var(--lime) 58%);padding:0 2px;font-weight:700}
+
+  /* ================= pull quote ================= */
+  .pull{position:relative;margin:22px 0;background:var(--white);border:2px solid var(--ink);box-shadow:5px 5px 0 var(--ink);padding:20px 16px 15px 18px}
+  .pull::before{content:"\201C";position:absolute;top:-16px;left:12px;font:900 38px/1 Georgia,serif;color:var(--orange);background:var(--paper);padding:0 4px}
+  .pull p{margin:0 !important;font-weight:700;font-size:16.5px !important;line-height:1.85 !important;text-align:left !important}
+  .pull footer{margin-top:6px;font:500 .82em/1.7 var(--sans);color:var(--muted)}
+  .pull--center{padding:24px 18px;text-align:center;background:var(--ink);box-shadow:5px 5px 0 var(--orange)}
+  .pull--center::before{display:none}
+  .pull--center p{font-size:1.18em !important;line-height:1.75 !important;letter-spacing:.03em;text-align:center !important;color:var(--lime)}
+
+  /* ================= photos ================= */
+  .frame{margin:24px -20px 26px;position:relative;background:#101410;outline:none}
+  .frame img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;cursor:zoom-in;transition:filter .45s}
+  .frame:hover img{filter:brightness(1.04) saturate(1.06)}
+  .frame:focus-visible{outline:3px solid var(--orange);outline-offset:-3px}
+  .frame__cap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 20px;background:#101410;color:#efecdf;font:500 11px/1.55 var(--sans);letter-spacing:.03em}
+  .frame__cap b{font:700 10px/1 var(--mono);letter-spacing:.1em;color:var(--lime);white-space:nowrap}
+  .frame__zoom{position:absolute;top:10px;right:10px;font:700 9.5px/1 var(--mono);letter-spacing:.1em;color:#101410;background:var(--lime);padding:6px 8px;opacity:0;transition:.25s;pointer-events:none}
+  .frame:hover .frame__zoom,.frame:focus-visible .frame__zoom{opacity:1}
+  @media (hover:none){.frame__zoom{opacity:.92}}
+
+  /* ================= buttons & utility ================= */
+  .btn{
+    appearance:none;border:2px solid var(--ink);background:var(--ink);color:var(--lime);
+    font:800 13.5px/1 var(--sans);letter-spacing:.06em;padding:13px 18px;cursor:pointer;
+    box-shadow:4px 4px 0 var(--ink);transition:transform .18s,box-shadow .18s,background .18s;
+  }
+  .btn:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--ink)}
+  .btn:active{transform:translate(1px,1px);box-shadow:2px 2px 0 var(--ink)}
+  .btn:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+  .btn:disabled{opacity:.55;cursor:default;transform:none;box-shadow:none}
+  .btn--lime{background:var(--lime);color:#101410;border-color:var(--lime)}
+  .card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;font:700 10px/1 var(--mono);letter-spacing:.12em;color:var(--muted)}
+  .card-head b{font:800 12px/1 var(--sans);letter-spacing:.04em;color:var(--ink)}
+  .card-head .en{color:var(--orange)}
+
+  /* ================= track (timeline) ================= */
+  .track{background:var(--white);border:2px solid var(--ink);box-shadow:5px 5px 0 var(--ink);margin:22px 0;padding:14px}
+  .track__steps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+  .step{appearance:none;border:2px solid var(--ink);background:var(--paper);padding:9px 7px;cursor:pointer;text-align:left;transition:background .18s,transform .18s}
+  .step:hover{background:#fff}
+  .step:focus-visible{outline:3px solid var(--orange);outline-offset:1px}
+  .step__idx{display:block;font:700 9px/1 var(--mono);letter-spacing:.1em;color:var(--orange);margin-bottom:5px}
+  .step__name{display:block;font:800 13px/1.3 var(--sans);color:var(--ink)}
+  .step__desc{display:block;font:500 10.5px/1.35 var(--sans);color:var(--muted);margin-top:2px}
+  .step.is-active{background:var(--ink)}
+  .step.is-active .step__name{color:var(--lime)}
+  .step.is-active .step__desc{color:rgba(255,255,255,.7)}
+  .track__screen{background:var(--ink);color:#f4f1e4;padding:14px;min-height:112px}
+  .track__panel{display:none}
+  .track__panel.is-active{display:block;animation:fadeUp .35s both}
+  .track__panel h3{margin:0 0 8px;font:700 11px/1.5 var(--sans);letter-spacing:.06em;color:var(--lime)}
+  .track__panel .panel-quote{margin:0 0 8px !important;font-weight:900;font-size:1.4em !important;line-height:1.6 !important;color:#fffdf6;letter-spacing:.04em;text-align:left !important}
+  .track__panel p{margin:0 0 6px !important;font-size:14px !important;line-height:1.8 !important;color:#e4e0d0;text-align:left !important}
+  .track__panel p.small{color:#a8a493 !important;font-size:12.5px !important}
+
+  /* ================= quiz ================= */
+  .quiz{background:var(--white);border:2px solid var(--ink);box-shadow:5px 5px 0 var(--ink);padding:14px;margin:22px 0}
+  .quiz__q{margin:0 0 12px !important;font-weight:800;font-size:15px !important;line-height:1.6 !important;color:var(--ink);text-align:left !important}
+  .quiz__opts{display:grid;gap:8px}
+  .quiz__opts button{
+    appearance:none;display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+    border:2px solid var(--ink);background:var(--paper);padding:11px 12px;
+    font:600 14px/1.5 var(--sans);color:var(--ink);cursor:pointer;transition:.18s;
+  }
+  .quiz__opts button:hover{background:#fff;transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--ink)}
+  .quiz__opts button:focus-visible{outline:3px solid var(--orange);outline-offset:1px}
+  .opt-key{flex:none;width:24px;height:24px;display:flex;align-items:center;justify-content:center;border:2px solid var(--ink);font:800 11px/1 var(--mono);background:var(--ink);color:var(--lime)}
+  .quiz__opts button.is-wrong{border-color:var(--orange);background:#fff0e8;animation:shake .35s}
+  .quiz__opts button.is-wrong .opt-key{background:var(--orange);color:#101410;border-color:var(--orange)}
+  .quiz__opts button.is-correct{background:var(--lime);font-weight:800;box-shadow:4px 4px 0 var(--ink)}
+  .quiz__opts button.is-correct .opt-key{background:#101410;color:var(--lime);border-color:#101410}
+  .quiz__opts button:disabled{cursor:default;opacity:.92;transform:none;box-shadow:none}
+  .quiz__feedback{margin:10px 0 0 !important;font:700 12px/1.6 var(--sans) !important;letter-spacing:.02em;text-align:left !important}
+  .quiz__feedback.is-hint{color:var(--orange) !important}
+  .quiz__feedback.is-ok{color:#4e6b12 !important}
+  .quiz__answer{margin-top:12px;animation:fadeUp .4s both}
+  .coach{margin:0;background:var(--ink);color:#fffdf6;padding:14px;font-weight:700;font-size:15px;line-height:1.85;border-left:5px solid var(--lime)}
+  .coach p{margin:0 !important;font-size:inherit !important;line-height:inherit !important;color:inherit !important;text-align:left !important}
+
+  /* ================= streak band ================= */
+  .streak{margin:26px -20px;background:var(--ink);color:#f4f1e4;display:flex;align-items:stretch;overflow:hidden;position:relative}
+  .streak::before{content:"4 4 4 4";position:absolute;right:-12px;bottom:-28px;font:900 98px/1 var(--sans);color:rgba(201,242,91,.07);letter-spacing:-.02em;pointer-events:none;white-space:nowrap}
+  .streak__num{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px 17px 18px 20px;border-right:2px solid rgba(201,242,91,.42);position:relative;z-index:1}
+  .streak__num span{font:900 68px/0.85 var(--sans);color:var(--lime);letter-spacing:-.03em}
+  .streak__num small{margin-top:7px;font:700 9.5px/1 var(--mono);letter-spacing:.1em;color:#fffdf6;white-space:nowrap}
+  .streak__txt{padding:18px 18px 18px 16px;position:relative;z-index:1}
+  .streak__txt b{display:block;font:800 15.5px/1.5 var(--sans);color:#fffdf6;margin-bottom:4px}
+  .streak__txt p{margin:0 !important;font-size:13px !important;line-height:1.75 !important;color:#c9c5b4;text-align:left !important}
+
+  /* ================= arena (catch game) ================= */
+  .arena{background:var(--white);border:2px solid var(--ink);box-shadow:5px 5px 0 var(--ink);padding:14px;margin:22px 0}
+  .arena__hint{margin:0 0 10px !important;font:500 11.5px/1.6 var(--sans) !important;color:var(--muted) !important;text-align:left !important}
+  .arena__field{position:relative;height:150px;background:#132018;overflow:hidden;margin-bottom:12px;border:2px solid var(--ink)}
+  .arena__field::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg, transparent 0 28px, rgba(201,242,91,.06) 28px 30px)}
+  .arena__field::after{content:"SCORE ZONE";position:absolute;left:14px;top:12px;font:700 8.5px/1 var(--mono);letter-spacing:.14em;color:rgba(255,255,255,.24)}
+  .arena__zone{position:absolute;left:78%;top:50%;width:64px;height:64px;border-radius:50%;border:2px dashed rgba(201,242,91,.55);transform:translate(-50%,-50%);transition:.3s;z-index:1}
+  .arena.is-caught .arena__zone{border-style:solid;border-color:var(--lime);background:rgba(201,242,91,.16);box-shadow:0 0 0 8px rgba(201,242,91,.07)}
+  .arena__disc{
+    position:absolute;left:14%;top:50%;width:46px;height:46px;border-radius:50%;z-index:2;
+    background:#fffdf6;box-shadow:inset 0 0 0 4px #fffdf6, inset 0 0 0 6px var(--orange), 0 8px 16px rgba(0,0,0,.35);
+    transform:translate(-50%,-50%) rotate(0deg);
+  }
+  .arena__disc::after{content:"";position:absolute;inset:14px;border-radius:50%;border:2px solid rgba(16,20,16,.25)}
+  .arena__field.is-flying .arena__disc{animation:discFlyB .9s cubic-bezier(.25,.6,.4,1) both}
+  .arena.is-caught .arena__disc{left:78%;top:50%;transform:translate(-50%,-50%) rotate(720deg) scale(.55);opacity:.35}
+  .arena__score{position:absolute;left:78%;top:50%;transform:translate(-50%,-50%) scale(.4);font:900 78px/1 var(--sans);color:var(--lime);opacity:0;z-index:3;pointer-events:none;letter-spacing:-.04em}
+  .arena.is-caught .arena__score{animation:scorePop .55s cubic-bezier(.2,.9,.3,1.4) both}
+  .arena .btn{width:100%}
+  .arena__reveal{margin-top:14px;border-top:2px solid var(--ink);padding-top:14px;animation:fadeUp .4s both}
+  .arena__quote{margin:0 0 6px !important;font-weight:800;font-size:1.06em !important;line-height:1.85 !important;color:var(--ink);text-align:center !important}
+  .arena__sub{margin:0 !important;font:700 10px/1 var(--mono) !important;letter-spacing:.3em;color:var(--orange) !important;text-align:center !important}
+
+  /* ================= board (score) ================= */
+  .board{margin:22px 0;background:#101610;color:#f4f1e4;border:2px solid var(--ink);box-shadow:5px 5px 0 var(--ink);padding:14px}
+  .board .card-head{color:#a9a595}
+  .board .card-head b{color:#fffdf6}
+  .board .card-head .en{color:var(--lime)}
+  .board__q{margin:0 0 14px !important;font-weight:800;font-size:15px !important;line-height:1.7 !important;color:#fffdf6;text-align:left !important}
+  .board__slider{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+  .range{
+    -webkit-appearance:none;appearance:none;flex:1;min-width:0;height:8px;border-radius:0;outline:none;cursor:pointer;
+    background:linear-gradient(90deg,var(--lime) 0 var(--fill,78%),rgba(255,255,255,.16) var(--fill,78%) 100%);
+  }
+  .range::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:0;background:var(--lime);border:2px solid #101410;cursor:grab}
+  .range::-moz-range-thumb{width:16px;height:16px;border-radius:0;background:var(--lime);border:2px solid #101410;cursor:grab}
+  .range:focus-visible{outline:2px solid var(--orange);outline-offset:4px}
+  .score__value{font:900 44px/1 var(--sans);color:var(--lime);min-width:56px;text-align:center;letter-spacing:-.02em}
+  .board .btn{width:100%;box-shadow:4px 4px 0 rgba(255,255,255,.22)}
+  .board .btn:hover{box-shadow:5px 5px 0 rgba(255,255,255,.22)}
+  .board .btn:active{box-shadow:2px 2px 0 rgba(255,255,255,.22)}
+  .board__result{margin-top:16px;border-top:1px solid rgba(255,255,255,.16);padding-top:14px;display:grid;gap:10px;animation:fadeUp .45s both}
+  .score-row{display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-items:center;border:1px solid rgba(255,255,255,.18);padding:12px;background:rgba(255,255,255,.03)}
+  .score-row__who{grid-column:1/-1;font:700 9.5px/1 var(--mono);letter-spacing:.1em;color:#b9b5a4;margin-bottom:8px}
+  .score-row__num{font:900 48px/0.9 var(--sans);color:var(--lime);display:flex;align-items:baseline;gap:3px;letter-spacing:-.02em}
+  .score-row__num small{font:700 12px/1 var(--sans);letter-spacing:.02em}
+  .score-row p{margin:0 !important;font-size:13.5px !important;line-height:1.7 !important;color:#e8e4d4;text-align:left !important}
+  .score-row--team{border-color:rgba(255,90,42,.55);background:rgba(255,90,42,.07)}
+  .score-row--team .score-row__num{color:var(--orange)}
+  .board__note{margin:4px 0 0 !important;font-size:12px !important;line-height:1.7 !important;color:#a9a595 !important;text-align:left !important}
+
+  /* ================= tear label ================= */
+  .tear{background:var(--white);border:2px solid var(--ink);box-shadow:5px 5px 0 var(--ink);padding:14px 14px 18px;margin:22px 0;text-align:center;position:relative;overflow:hidden}
+  .tear .card-head{text-align:left}
+  .tear__hint{margin:4px 0 14px !important;font:700 10px/1.4 var(--mono) !important;letter-spacing:.14em;color:var(--muted) !important;text-align:center !important}
+  .tear__label{
+    appearance:none;border:2px solid var(--ink);background:var(--ink);color:#fffdf6;font:900 21px/1 var(--sans);
+    letter-spacing:.08em;padding:15px 26px;cursor:pointer;box-shadow:5px 5px 0 var(--orange);
+    transition:transform .4s cubic-bezier(.2,.8,.3,1),opacity .35s,box-shadow .35s;position:relative;z-index:1;
+  }
+  .tear__label:hover{transform:translate(-1px,-1px)}
+  .tear__label:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+  .tear.is-open .tear__label{transform:translateY(-6px) rotate(-7deg) scale(.9);opacity:.22;box-shadow:none}
+  .tear__stickers{display:none;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:4px}
+  .tear.is-open .tear__stickers{display:flex}
+  .sticker{
+    display:inline-block;font:700 12.5px/1.35 var(--sans);padding:8px 11px;background:var(--paper);
+    border:2px solid var(--ink);color:var(--ink);box-shadow:3px 3px 0 var(--ink);
+    transform:rotate(var(--r,-2deg));animation:stickerPop .45s cubic-bezier(.2,.9,.3,1.4) both;
+  }
+  .sticker:nth-child(2){background:var(--lime)}
+  .sticker:nth-child(3){background:#ffe7ae}
+  .sticker:nth-child(4){background:#dbe4ff}
+  .sticker:nth-child(5){background:#ffd9c9}
+  .sticker:nth-child(6){background:var(--lime)}
+  .sticker:nth-child(7){background:#ffe7ae}
+  .sticker:nth-child(8){background:#dbe4ff}
+  .tear.is-open .sticker:nth-child(1){animation-delay:.04s}
+  .tear.is-open .sticker:nth-child(2){animation-delay:.08s}
+  .tear.is-open .sticker:nth-child(3){animation-delay:.12s}
+  .tear.is-open .sticker:nth-child(4){animation-delay:.16s}
+  .tear.is-open .sticker:nth-child(5){animation-delay:.20s}
+  .tear.is-open .sticker:nth-child(6){animation-delay:.24s}
+  .tear.is-open .sticker:nth-child(7){animation-delay:.28s}
+  .tear.is-open .sticker:nth-child(8){animation-delay:.32s}
+  .tear__result{margin:16px 0 0 !important;font-size:13.5px !important;line-height:1.85 !important;color:var(--ink) !important;border-top:2px dashed rgba(16,20,16,.35);padding-top:14px;text-align:center !important;animation:fadeUp .4s .25s both}
+  .tear__result strong{background:var(--lime);padding:0 3px}
+
+  /* ================= id cards ================= */
+  .idcards{display:grid;gap:10px;margin:22px 0}
+  .idcard{appearance:none;background:none;border:none;padding:0;height:98px;perspective:900px;cursor:pointer;text-align:left}
+  .idcard:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+  .idcard__inner{position:relative;display:block;width:100%;height:100%;transition:transform .6s cubic-bezier(.3,.7,.3,1);transform-style:preserve-3d}
+  .idcard[aria-pressed="true"] .idcard__inner{transform:rotateX(180deg)}
+  .idcard__face{
+    position:absolute;inset:0;display:flex;align-items:center;gap:12px;border:2px solid var(--ink);
+    padding:12px 14px;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:5px 5px 0 var(--ink);
+  }
+  .idcard__front{background:var(--white)}
+  .idcard__back{transform:rotateX(180deg);background:var(--lime)}
+  .idcard:nth-child(2) .idcard__back{background:var(--orange)}
+  .idcard:nth-child(3) .idcard__back{background:var(--ink)}
+  .idcard__no{font:900 34px/1 var(--sans);color:var(--ink);letter-spacing:-.02em;flex:none;min-width:48px}
+  .idcard__mid{flex:1;min-width:0}
+  .idcard__role{display:block;font:700 9px/1.3 var(--mono);letter-spacing:.12em;color:var(--muted)}
+  .idcard__name{display:block;font:900 19px/1.4 var(--sans);letter-spacing:.02em}
+  .idcard__flip{flex:none;font:700 9.5px/1.45 var(--sans);color:var(--muted);text-align:right;max-width:86px}
+  .idcard__back .idcard__role,.idcard__back .idcard__flip{color:rgba(16,20,16,.68)}
+  .idcard:nth-child(3) .idcard__back .idcard__no{color:var(--lime)}
+  .idcard:nth-child(3) .idcard__back .idcard__name{color:#fffdf6}
+  .idcard:nth-child(3) .idcard__back .idcard__role,.idcard:nth-child(3) .idcard__back .idcard__flip{color:rgba(201,242,91,.72)}
+
+  /* ================= season break ================= */
+  .season-break{display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 0 4px;text-align:center}
+  .season-break__imgs{display:flex;align-items:flex-end;gap:8px}
+  .season-break__leaf{width:86px;height:auto;transform:rotate(-5deg);opacity:.95}
+  .season-break__flower{width:30px;height:auto;transform:rotate(10deg) translateY(-4px)}
+  .season-break span{font:700 9.5px/1 var(--mono);letter-spacing:.22em;color:var(--muted)}
+
+  /* ================= outro ================= */
+  .outro{position:relative;margin-top:26px;background:var(--green-black);color:#f2efe1;padding:26px 20px 128px;overflow:hidden}
+  .outro::before{content:"";position:absolute;inset:0;background:radial-gradient(420px 280px at 100% 0%, rgba(201,242,91,.09), transparent 70%);pointer-events:none}
+  .outro__leaf{display:block;width:78px;height:auto;margin:0 0 14px;transform:rotate(-10deg);opacity:.95;position:relative;z-index:1}
+  .outro__head{margin-bottom:20px;padding-top:14px;border-top:2px solid var(--lime);position:relative;z-index:1}
+  .outro__head .ch-head__label{color:#a9a595}
+  .outro__head h2{margin:0;font-weight:900;font-size:clamp(23px,5.9vw,29px);line-height:1.35;color:#fffdf6;letter-spacing:.005em}
+  .outro > p{position:relative;z-index:1;color:#dedbcb}
+  .outro > p.lead{color:#fffdf6}
+  .outro .hl{background:linear-gradient(180deg, transparent 58%, rgba(201,242,91,.3) 58%);color:#fffdf6}
+  .end-mark{margin:26px 0 4px !important;font-weight:900;font-size:46px !important;line-height:1 !important;letter-spacing:.04em;color:transparent !important;-webkit-text-stroke:1.5px var(--lime);text-align:center !important}
+
+  /* final score card */
+  .final-score{position:relative;margin:24px 0;padding:36px 22px 28px;text-align:center;color:var(--ink);z-index:1}
+  .final-score__bg{position:absolute;inset:0;background:var(--paper);border:2px solid var(--ink);box-shadow:6px 6px 0 var(--orange);transform:rotate(-1deg)}
+  .final-score__frame{position:absolute;left:50%;top:50%;width:88%;height:90%;transform:translate(-50%,-50%);object-fit:fill;opacity:.92;z-index:1;pointer-events:none}
+  .final-score__inner{position:relative;z-index:2}
+  .final-score__label{display:block;font:700 9.5px/1 var(--mono);letter-spacing:.18em;color:var(--muted);margin-bottom:12px}
+  .final-score__nums{display:flex;align-items:center;justify-content:center;gap:24px}
+  .final-score__item{display:flex;flex-direction:column;align-items:center;gap:2px}
+  .final-score__item small{font:600 10.5px/1.4 var(--sans);letter-spacing:.08em;color:var(--muted)}
+  .final-score__item b{font:900 58px/1 var(--sans);letter-spacing:-.03em;color:var(--ink)}
+  .final-score__item:last-child b{color:#c94a1e}
+  .final-score__divider{font:900 28px/1 var(--sans);color:var(--muted)}
+  .final-score__cap{margin:8px 0 0 !important;font:600 11.5px/1.7 var(--sans) !important;color:var(--muted) !important;text-align:center !important}
+
+  /* ================= log (wish) ================= */
+  .log{position:relative;margin:26px 0 0;background:var(--paper);color:var(--ink);border:2px solid var(--ink);box-shadow:6px 6px 0 var(--lime);padding:18px 15px;overflow:hidden;z-index:1}
+  .log__deco{position:absolute;pointer-events:none;z-index:0;height:auto}
+  .log__deco--pink{top:-18px;right:-26px;width:132px;transform:rotate(8deg);opacity:.55}
+  .log__deco--yellow{bottom:-20px;left:-30px;width:142px;opacity:.55}
+  .log__deco--blue{bottom:-16px;right:-32px;width:120px;opacity:.45}
+  .log__deco--ysq{top:58px;left:-12px;width:54px;transform:rotate(-12deg);opacity:.7}
+  .log__deco--gsq{top:22px;right:28px;width:46px;opacity:.6;transform:rotate(10deg)}
+  .log > *:not(.log__deco){position:relative;z-index:1}
+  .log__head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;font:700 10px/1 var(--mono);letter-spacing:.14em;color:var(--muted)}
+  .log__head b{font:800 12px/1 var(--sans);letter-spacing:.04em;color:var(--ink)}
+  .log__q{margin:0 0 6px !important;font:700 11px/1.4 var(--mono) !important;letter-spacing:.1em;color:var(--muted) !important;text-align:left !important}
+  .log__big{margin:0 0 16px !important;font-weight:900;font-size:clamp(19px,5.4vw,23px);line-height:1.6;letter-spacing:.005em;color:var(--ink) !important;text-align:left !important}
+  .log__form{display:flex;border:2px solid var(--ink);background:#fff;transition:box-shadow .18s}
+  .log__form:focus-within{box-shadow:4px 4px 0 var(--ink)}
+  .log__form input{flex:1;min-width:0;border:none;background:transparent;padding:12px;font:600 14px/1.4 var(--sans);color:var(--ink);outline:none}
+  .log__form input::placeholder{color:#9a9483}
+  .log__form .btn{flex:none;box-shadow:none;border:none;border-left:2px solid var(--ink);padding:12px 14px}
+  .log__form .btn:hover{transform:none;box-shadow:none;background:#1b241b}
+  .log__examples{margin:9px 0 0 !important;font:500 10.5px/1.6 var(--mono) !important;color:#96907f !important;text-align:left !important}
+  .log__entries{display:grid;gap:0;margin-top:10px}
+  .log__entry{display:flex;align-items:flex-start;gap:9px;padding:9px 2px;border-bottom:1px dashed rgba(16,20,16,.3);font:600 14px/1.6 var(--sans);color:var(--ink);animation:fadeUp .35s both}
+  .log__no{font:700 10px/1.9 var(--mono);color:var(--orange);flex:none}
+  .log__check{width:12px;height:12px;border:2px solid var(--ink);background:var(--lime);flex:none;margin-top:4px}
+  .log__text{flex:1;word-break:break-word}
+  .log__thanks{margin:12px 0 0 !important;font:700 12.5px/1.7 var(--sans) !important;color:#4e6b12 !important;text-align:center !important;animation:fadeUp .4s both}
+
+  /* ================= credits ================= */
+  .credits{margin-top:30px;padding-top:16px;border-top:1px solid rgba(255,255,255,.16);text-align:center;position:relative;z-index:1}
+  .credits p{margin:0 0 6px !important;font-family:var(--sans) !important;text-align:center !important;color:#a9a696 !important}
+  .credits__from{font-size:11px !important;letter-spacing:.14em}
+  .credits__title{font-size:13px !important;line-height:1.7 !important;color:#d3cfbf !important}
+  .credits__link{font-size:13px !important}
+  .credits__link a{color:var(--lime);text-decoration:none;border-bottom:1px solid rgba(201,242,91,.45);padding-bottom:1px}
+  .credits__link a:hover{border-color:var(--lime)}
+  .credits__note{font-size:11px !important;line-height:1.7 !important;margin-top:8px !important;color:#8f8c7d !important}
+
+  /* ================= bottom bar ================= */
+  .wechat-bar{
+    position:fixed;left:0;right:0;bottom:0;z-index:80;display:flex;align-items:stretch;
+    background:rgba(10,14,10,.96);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border-top:1px solid rgba(255,255,255,.14);padding-bottom:env(safe-area-inset-bottom,0px);
+  }
+  .wechat-bar__btn{
+    flex:1;appearance:none;border:none;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:4px;padding:9px 4px 8px;font:600 10px/1 var(--sans);letter-spacing:.08em;color:#cfccbd;cursor:pointer;transition:color .2s;
+  }
+  .wechat-bar__btn:hover{color:var(--lime)}
+  .wechat-bar__btn:focus-visible{outline:2px solid var(--lime);outline-offset:-2px}
+  .wechat-bar__btn .icon{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:.2s}
+  .wechat-bar__btn.is-on[data-like]{color:var(--orange)}
+  .wechat-bar__btn.is-on[data-like] .icon{fill:var(--orange);animation:pop .35s cubic-bezier(.2,.9,.3,1.5)}
+  .wechat-bar__btn.is-on[data-wow]{color:var(--lime)}
+  .wechat-bar__btn.is-on[data-wow] .icon{fill:var(--lime);animation:pop .35s cubic-bezier(.2,.9,.3,1.5)}
+
+  /* ================= lightbox ================= */
+  .lightbox{position:fixed;inset:0;z-index:200;background:rgba(6,9,6,.985);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:56px 14px 28px}
+  .lightbox__bar{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:12px 16px;font:700 11px/1 var(--mono);letter-spacing:.12em;color:var(--lime)}
+  .lightbox__close{appearance:none;border:1px solid rgba(255,255,255,.32);background:transparent;color:#fff;font:700 11px/1 var(--sans);padding:8px 10px;cursor:pointer}
+  .lightbox__close:hover{background:rgba(255,255,255,.1)}
+  .lightbox__figure{margin:0;max-width:min(100%,720px);text-align:center}
+  .lightbox__figure img{display:block;max-width:100%;max-height:74vh;margin:0 auto;border:2px solid #101410;box-shadow:0 24px 60px rgba(0,0,0,.65)}
+  .lightbox__figure figcaption{margin-top:12px;color:#e8e4d5;font:600 13px/1.6 var(--sans)}
+  .lightbox__nav{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:56px;padding:0;display:flex;align-items:center;justify-content:center;z-index:2;border:1px solid rgba(255,255,255,.35);background:rgba(10,14,10,.78);color:var(--lime);font:700 22px/1 var(--sans);cursor:pointer}
+  .lightbox__nav:hover{background:rgba(201,242,91,.92);color:#101410}
+  .lightbox__nav--prev{left:8px}
+  .lightbox__nav--next{right:8px}
+  .lightbox__close:focus-visible,.lightbox__nav:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+
+  /* ================= toast ================= */
+  .toast{
+    position:fixed;left:50%;bottom:88px;transform:translate(-50%,10px);z-index:220;
+    background:var(--lime);color:#101410;font:700 12px/1.4 var(--sans);letter-spacing:.02em;
+    padding:10px 14px;border:2px solid #101410;box-shadow:4px 4px 0 rgba(0,0,0,.4);
+    opacity:0;pointer-events:none;transition:.25s;max-width:82vw;text-align:center;
+  }
+  .toast.is-show{opacity:1;transform:translate(-50%,0)}
+
+  /* ================= reveal & motion ================= */
+  html.js-ready [data-reveal]{opacity:0;transform:translateY(20px);transition:opacity .65s cubic-bezier(.2,.7,.2,1),transform .65s cubic-bezier(.2,.7,.2,1)}
+  html.js-ready [data-reveal].is-visible{opacity:1;transform:none}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+  @keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.32)}100%{transform:scale(1)}}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,90,42,.5)}50%{box-shadow:0 0 0 5px rgba(255,90,42,0)}}
+  @keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  @keyframes discFlyB{
+    0%{left:14%;top:50%;transform:translate(-50%,-50%) rotate(0deg)}
+    50%{left:48%;top:14%;transform:translate(-50%,-50%) rotate(360deg)}
+    100%{left:78%;top:50%;transform:translate(-50%,-50%) rotate(720deg)}
+  }
+  @keyframes scorePop{
+    0%{opacity:0;transform:translate(-50%,-50%) scale(.4) rotate(-8deg)}
+    55%{opacity:1;transform:translate(-50%,-50%) scale(1.15) rotate(3deg)}
+    100%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0)}
+  }
+  @keyframes stickerPop{0%{opacity:0;transform:scale(.5) rotate(-8deg)}70%{opacity:1;transform:scale(1.08) rotate(2deg)}100%{opacity:1;transform:scale(1) rotate(var(--r,-2deg))}}
+
+  /* ================= anchors ================= */
+  #sec-01,#sec-02,#sec-03,#sec-04,#sec-05,#sec-06,#sec-end{scroll-margin-top:56px}
+
+  /* ================= responsive ================= */
+  @media (min-width:600px){
+    body{padding:22px 16px}
+    .sheet{border-radius:8px;min-height:calc(100vh - 44px)}
+    .topbar{border-radius:8px 8px 0 0}
+    .wechat-bar{width:520px;left:50%;right:auto;transform:translateX(-50%);border-left:1px solid rgba(255,255,255,.12);border-right:1px solid rgba(255,255,255,.12)}
+  }
+  @media (max-width:380px){
+    .hero__inner{padding-left:16px;padding-right:16px}
+    .intro,.chapter,.outro{padding-left:16px;padding-right:16px}
+    .frame{margin-left:-16px;margin-right:-16px}
+    .frame__cap{padding-left:16px;padding-right:16px}
+    .streak{margin-left:-16px;margin-right:-16px}
+    .step{padding-left:5px;padding-right:5px}
+    .step__name{font-size:12px}
+    .step__desc{font-size:10px}
+    .idcard__face{padding-left:10px;padding-right:10px;gap:9px}
+    .idcard__flip{max-width:80px;font-size:9.5px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+    html.js-ready [data-reveal]{opacity:1;transform:none}
+    .ticker__track{animation:none}
+  }
+  @supports not (-webkit-text-stroke:1px #000){
+    .end-mark{color:var(--lime) !important}
+  }
+</style>
+</head>
+<body>
+
+<main class="sheet">
+  <!-- ============ TOPBAR ============ -->
+  <header class="topbar">
+    <div class="topbar__brand"><span class="brand-dot"></span>COURT SIDE · 场边</div>
+    <button class="topbar__now" type="button" data-menu-toggle aria-expanded="false" aria-controls="chapterMenu">
+      <span data-chapter-label>封面</span>
+      <span class="topbar__caret" aria-hidden="true">▼</span>
+    </button>
+    <div class="progress" aria-hidden="true"><div class="progress__bar" id="progressBar"></div></div>
+    <nav class="chapter-menu" id="chapterMenu" hidden aria-label="章节导航">
+      <a href="#sec-hero" data-label="封面"><span>00</span>封面</a>
+      <a href="#sec-01" data-label="01 / 06"><span>01</span>她从小学就见过飞盘</a>
+      <a href="#sec-02" data-label="02 / 06"><span>02</span>她的挫折，不在体能</a>
+      <a href="#sec-03" data-label="03 / 06"><span>03</span>那一分，她说得很轻</a>
+      <a href="#sec-04" data-label="04 / 06"><span>04</span>8 分和 9 分</a>
+      <a href="#sec-05" data-label="05 / 06"><span>05</span>“文科生”三个字</a>
+      <a href="#sec-06" data-label="06 / 06"><span>06</span>操场上不止她一个</a>
+      <a href="#sec-end" data-label="尾声"><span>END</span>尾声</a>
+    </nav>
+  </header>
+
+  <noscript><p style="margin:0;padding:12px 20px;background:#ffe7ae;color:#5c4a1a;font:600 13px/1.6 sans-serif;text-align:center">本页面含有互动内容，建议开启 JavaScript 浏览。</p></noscript>
+
+  <!-- ============ HERO ============ -->
+  <section class="hero" id="sec-hero">
+    <img class="hero__bg" src="images/photo-04-match.jpg" alt="飞盘比赛中，攻防双方在场上对抗">
+    <div class="hero__veil"></div>
+    <img class="hero__deco" src="images/deco-green-strokes.png" alt="">
+    <div class="hero__stamp" aria-hidden="true"><span>WEEK</span><b>×4</b><span>每周四次</span></div>
+    <div class="hero__inner">
+      <div class="hero__toprow">
+        <span class="tag tag--lime">校园人物</span>
+        <span class="hero__issue">ULTIMATE FRISBEE · NO.01</span>
+      </div>
+      <div>
+        <p class="hero__kicker">一个文科生的飞盘故事</p>
+        <h1 class="hero__title">别着急给文科生下定义<br>她先把盘<span class="mark">接住</span>了再说</h1>
+        <div class="hero__foot">
+          <p class="hero__byline">26 级广播电视学新生<br>小恩的飞盘赛场</p>
+          <a class="hero__go" href="#sec-01">开始阅读 <span aria-hidden="true">↓</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TICKER ============ -->
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker__track">
+      <span class="ticker__group">
+        <span>每周四次</span><i></i><span>新生飞盘团队赛 · 亚军</span><i></i><span>给自己 8 分</span><i></i><span>给队友 9 分</span><i></i><span>她先用盘接住自己</span><i></i>
+      </span>
+      <span class="ticker__group">
+        <span>每周四次</span><i></i><span>新生飞盘团队赛 · 亚军</span><i></i><span>给自己 8 分</span><i></i><span>给队友 9 分</span><i></i><span>她先用盘接住自己</span><i></i>
+      </span>
+    </div>
+  </div>
+
+  <!-- ============ INTRO ============ -->
+  <section class="intro">
+    <p class="intro__label">EDITOR'S NOTE / 开场</p>
+    <p class="intro__text" data-reveal>十一月的傍晚，操场上总有一群人在跑。飞盘在空中旋着，忽高忽低，落点谁也说不准。</p>
+    <p class="intro__text" data-reveal>有人加速插上，有人转身回防。没有身体冲撞，也没有谁站在原地等。</p>
+    <p class="intro__big" data-reveal>所有人都在动，<br>追着一个盘，<em>跑出一片空位</em>。</p>
+    <p class="intro__text" data-reveal style="margin-bottom:0">小恩就在这些身影里。</p>
+  </section>
+
+  <!-- ============ 01 ============ -->
+  <section class="chapter" id="sec-01">
+    <header class="ch-head" data-reveal>
+      <div class="ch-head__row">
+        <span class="ch-head__num">01</span>
+        <span class="ch-head__label">FIRST SIGHT / 小学初见</span>
+      </div>
+      <h2>她从小学就见过飞盘</h2>
+    </header>
+
+    <p data-reveal>第一次见到飞盘，是在小学。</p>
+
+    <blockquote class="pull" data-reveal>
+      <p>“当时附近没有什么人玩，但也是比较感兴趣。”</p>
+    </blockquote>
+
+    <p data-reveal>没有人一起玩，这件事就搁下了。很多人的兴趣，停在“没人一起玩”的那一刻。她的没有——那颗种子落了土，没发芽，但一直在。</p>
+    <p data-reveal>再拾起来，是进大学以后。她在学校里看到有这项运动，就去报了名。</p>
+
+    <div class="track" data-reveal data-timeline>
+      <div class="card-head"><b>时间线</b><span class="en">TRACK · 点击切换</span></div>
+      <div class="track__steps" role="tablist" aria-label="小恩的飞盘时间线">
+        <button class="step is-active" type="button" role="tab" aria-selected="true" aria-pressed="true" data-step="0">
+          <span class="step__idx">STEP 01</span>
+          <span class="step__name">小学</span>
+          <span class="step__desc">第一次见到飞盘</span>
+        </button>
+        <button class="step" type="button" role="tab" aria-selected="false" aria-pressed="false" data-step="1">
+          <span class="step__idx">STEP 02</span>
+          <span class="step__name">大学</span>
+          <span class="step__desc">看到，就报了名</span>
+        </button>
+        <button class="step" type="button" role="tab" aria-selected="false" aria-pressed="false" data-step="2">
+          <span class="step__idx">STEP 03</span>
+          <span class="step__name">现在</span>
+          <span class="step__desc">一周四次训练</span>
+        </button>
+      </div>
+      <div class="track__screen">
+        <div class="track__panel is-active" role="tabpanel" data-panel="0">
+          <h3>STEP 01 / 小学 · 第一次见到飞盘</h3>
+          <p class="panel-quote">“当时附近没有什么人玩，但也是比较感兴趣。”</p>
+          <p class="small">没有人一起玩，就搁下了。那颗种子没发芽，但一直在。</p>
+        </div>
+        <div class="track__panel" role="tabpanel" data-panel="1">
+          <h3>STEP 02 / 大学 · 看到，就报了名</h3>
+          <p class="panel-quote">“我是主动的。”</p>
+          <p class="small">五个字。没有“随便试试”，没有“朋友拉我”——这是我自己选的。</p>
+        </div>
+        <div class="track__panel" role="tabpanel" data-panel="2">
+          <h3>STEP 03 / 现在 · 一周四次训练</h3>
+          <p>出手，飞歪；再出手，还是歪——直到某一天，盘终于顺着想要的方向飞出去。</p>
+          <p class="small">把手感练出来，把盘接住。</p>
+        </div>
+      </div>
+    </div>
+
+    <p data-reveal>从小学那次擦肩而过，到大学这次报名，中间隔了很多年。那颗种子最终发了芽，而且是自己选的土壤、自己浇的水。</p>
+
+    <figure class="frame" data-lightbox>
+      <img src="images/photo-01-field.jpg" alt="阳光下，飞盘队员拿着飞盘在操场上交流" loading="lazy">
+      <span class="frame__zoom" aria-hidden="true">ZOOM +</span>
+      <figcaption class="frame__cap"><span>操场上的飞盘队，在训练间隙交流。</span><b>FRAME 01</b></figcaption>
+    </figure>
+  </section>
+
+  <!-- ============ 02 ============ -->
+  <section class="chapter" id="sec-02">
+    <header class="ch-head" data-reveal>
+      <div class="ch-head__row">
+        <span class="ch-head__num">02</span>
+        <span class="ch-head__label">NOT FITNESS / 不在体能</span>
+      </div>
+      <h2>她的挫折，不在体能</h2>
+    </header>
+
+    <p data-reveal>任何兴趣真正开始之后，都会撞上挫折。她的挫折，不在人们想象的地方。</p>
+
+    <div class="quiz" data-reveal data-quiz>
+      <div class="card-head"><b>场上选择题</b><span class="en">QUIZ · 选一个</span></div>
+      <p class="quiz__q">猜一猜：她说的困难是什么？</p>
+      <div class="quiz__opts">
+        <button type="button" data-choice="a"><span class="opt-key">A</span>跑不动，体力跟不上</button>
+        <button type="button" data-choice="b"><span class="opt-key">B</span>动作不到位，找不到手感</button>
+      </div>
+      <p class="quiz__feedback" data-quiz-feedback aria-live="polite"></p>
+      <div class="quiz__answer" data-quiz-answer hidden>
+        <blockquote class="coach"><p>“困难就是动作吧，飞盘的专业动作还是需要多多练习，然后找到手感。”</p></blockquote>
+      </div>
+    </div>
+
+    <p data-reveal>她把麻烦定位在手上，不在身体上。动作不对，盘就飞歪；练了很久，手感才慢慢找回来。</p>
+    <p data-reveal>那是一段反复的、看不见进展的练习——出手，飞歪；再出手，还是歪；直到某一天，盘终于顺着想要的方向飞出去。</p>
+    <p data-reveal>这种挫折是安静的。它不像一场失利那样有明确的比分，也不像一次受伤那样有疼痛；它就是日复一日地练，却迟迟摸不到门道。</p>
+    <p data-reveal>但她没有把它归给天赋或体质，她归给了练习。把困难看成可以练出来的东西，本身就决定了她会怎么走过去。</p>
+
+    <div class="streak" data-reveal>
+      <div class="streak__num"><span data-counter data-count-to="4">0</span><small>× / WEEK</small></div>
+      <div class="streak__txt">
+        <b>一周四次，是她给出的答案。</b>
+        <p>它没有什么戏剧性，只是重复。但重复本身，是有分量的。</p>
+      </div>
+    </div>
+
+    <figure class="frame" data-lightbox>
+      <img src="images/photo-02-game.jpg" alt="飞盘比赛中，攻防双方在场上对抗" loading="lazy">
+      <span class="frame__zoom" aria-hidden="true">ZOOM +</span>
+      <figcaption class="frame__cap"><span>比赛中的攻防瞬间。</span><b>FRAME 02</b></figcaption>
+    </figure>
+
+    <figure class="frame" data-lightbox>
+      <img src="images/photo-03-night.jpg" alt="夜晚的操场，飞盘队围坐成一圈" loading="lazy">
+      <span class="frame__zoom" aria-hidden="true">ZOOM +</span>
+      <figcaption class="frame__cap"><span>夜晚的操场，队伍围坐总结。</span><b>FRAME 03</b></figcaption>
+    </figure>
+  </section>
+
+  <div class="season-break" aria-hidden="true">
+    <div class="season-break__imgs">
+      <img class="season-break__leaf" src="images/divider-leaf.png" alt="">
+      <img class="season-break__flower" src="images/divider-flower.png" alt="">
+    </div>
+    <span>HALF TIME / 中场</span>
+  </div>
+
+  <!-- ============ 03 ============ -->
+  <section class="chapter" id="sec-03">
+    <header class="ch-head" data-reveal>
+      <div class="ch-head__row">
+        <span class="ch-head__num">03</span>
+        <span class="ch-head__label">ONE POINT / 那一分</span>
+      </div>
+      <h2>那一分，她说得很轻</h2>
+    </header>
+
+    <p data-reveal>第一次觉得有成就感，她讲得很轻：</p>
+
+    <div class="arena" data-reveal data-catch>
+      <div class="card-head"><b>接住这一分</b><span class="en">MINI GAME</span></div>
+      <p class="arena__hint">点击按钮，把盘传进目标圆。</p>
+      <div class="arena__field" aria-hidden="true">
+        <span class="arena__zone"></span>
+        <span class="arena__disc"></span>
+        <span class="arena__score">+1</span>
+      </div>
+      <button class="btn" type="button" data-catch-btn>出手，接住这个盘</button>
+      <div class="arena__reveal" data-catch-reveal hidden>
+        <p class="arena__quote">“应该就是……在队伍里面不经意间接到一个飞盘，然后为队伍获得了一分吧。”</p>
+        <p class="arena__sub">不经意</p>
+      </div>
+    </div>
+
+    <p data-reveal>不是逆转，不是决胜分，不是憋了很久终于做成的高光。就是在队伍里，接住了一个盘，得了一分。</p>
+    <p data-reveal>那一分，来自她和队友并肩拿下的<span class="hl">新生飞盘团队赛</span>——她们最终获得<span class="hl">亚军</span>。这是团队的成绩，她记得的却只是自己“不经意”接住的那个盘。</p>
+    <p data-reveal><strong>练了很久才有手感的人，把得分说得像偶然。</strong>这大概就是她对待成就的方式：把努力留在训练里，把“不经意”留给别人听。</p>
+
+    <figure class="frame" data-lightbox>
+      <img src="images/photo-06-throw.jpg" alt="运动会上，一名队员跃起投出飞盘" loading="lazy">
+      <span class="frame__zoom" aria-hidden="true">ZOOM +</span>
+      <figcaption class="frame__cap"><span>运动会上的一次掷盘。</span><b>FRAME 04</b></figcaption>
+    </figure>
+  </section>
+
+  <!-- ============ 04 ============ -->
+  <section class="chapter" id="sec-04">
+    <header class="ch-head" data-reveal>
+      <div class="ch-head__row">
+        <span class="ch-head__num">04</span>
+        <span class="ch-head__label">8 &amp; 9 / 赛后评分</span>
+      </div>
+      <h2>8 分和 9 分</h2>
+    </header>
+
+    <p data-reveal>赛后，有人问她给自己打多少分。</p>
+
+    <div class="board" data-reveal data-score>
+      <div class="card-head"><b>赛后评分器</b><span class="en">TEAM RATING</span></div>
+      <p class="board__q">先别急着看答案——如果是你，你会给自己打几分？</p>
+      <div class="board__slider">
+        <input class="range" id="selfScore" type="range" min="1" max="10" step="1" value="8" aria-label="给自己打分，1 到 10 分">
+        <output class="score__value" for="selfScore" id="selfScoreOut">8</output>
+      </div>
+      <button class="btn btn--lime" type="button" data-score-btn>揭晓她的答案</button>
+      <div class="board__result" data-score-answer hidden>
+        <div class="score-row score-row--self">
+          <span class="score-row__who">SELF / 给自己</span>
+          <span class="score-row__num"><span data-counter data-count-to="8">0</span><small>分</small></span>
+          <p>“8 分吧，也是已经全力以赴了。”</p>
+        </div>
+        <div class="score-row score-row--team">
+          <span class="score-row__who">TEAM / 队友和教练</span>
+          <span class="score-row__num"><span data-counter data-count-to="9">0</span><small>分</small></span>
+          <p>“9 分吧，9 分吧。”</p>
+        </div>
+        <p class="board__note">给自己比给别人低一分。这是整场采访里，她唯一一次评价自己。</p>
+      </div>
+    </div>
+
+    <p data-reveal>评价别人时，她用的是另一套词。教练“比较注重劳逸结合，也比较负责”；队伍“比较团结，团结就是力量吧，我们配合也很好”。</p>
+    <p data-reveal>“负责”“团结”“配合好”——这些词她从不留给自己。</p>
+    <p class="lead" data-reveal>给别人的 9 分，给自己的 8 分，摆在一起，是一个人的坐标：她把自己算在队伍里，却把自己排在队伍后。</p>
+  </section>
+
+  <!-- ============ 05 ============ -->
+  <section class="chapter" id="sec-05">
+    <header class="ch-head" data-reveal>
+      <div class="ch-head__row">
+        <span class="ch-head__num">05</span>
+        <span class="ch-head__label">THE LABEL / 标签之后</span>
+      </div>
+      <h2>“文科生”三个字，最后才出场</h2>
+    </header>
+
+    <p data-reveal>到这里，她已经是一个具体的人了：一个在小学埋下兴趣、在大学自己报名、一周四次训练、练到找到手感、在团队里拿到亚军、给自己打 8 分的人。</p>
+    <p data-reveal>现在，才轮到“文科生”这三个字出场。</p>
+    <p data-reveal>她是广播电视学专业的学生。课表上是采访、写作、镜头与剪辑；傍晚是飞盘场的跑位、传接与配合。这两件事在她身上同时存在，谁也没有妨碍谁——课业之外，飞盘是她给自己留的出口。</p>
+    <p data-reveal>她说，在繁忙的学业当中，“体育更多的一种放松，可以缓解疲劳”。</p>
+    <p data-reveal>她也说过一句更直接的话：“<span class="hl">文科生和理科生其实没有什么本质上的不同。</span>”</p>
+
+    <div class="tear" data-reveal data-tagbox>
+      <div class="card-head"><b>撕掉标签</b><span class="en">TEAR OFF THE LABEL</span></div>
+      <p class="tear__hint" data-tag-hint>点击黑色标签，把它撕开</p>
+      <button class="tear__label" type="button" data-tag-main aria-expanded="false">文科生</button>
+      <div class="tear__stickers" data-tag-cloud aria-hidden="true">
+        <span class="sticker" style="--r:-3deg">广播电视学学生</span>
+        <span class="sticker" style="--r:2deg">飞盘手</span>
+        <span class="sticker" style="--r:-2deg">一周四次训练的人</span>
+        <span class="sticker" style="--r:2.5deg">新生赛亚军</span>
+        <span class="sticker" style="--r:-1.5deg">给自己打 8 分的人</span>
+        <span class="sticker" style="--r:2deg">给队友打 9 分的人</span>
+        <span class="sticker" style="--r:-2deg">会写稿，也会跑位</span>
+        <span class="sticker" style="--r:1.5deg">会较真，也会反复投掷</span>
+      </div>
+      <p class="tear__result" data-tag-result hidden>当一个人这样做的时候，“文科生”就不再是需要辩解的身份，而只是她许多属性里的一个。<strong>她用它，也不被它用。</strong></p>
+    </div>
+
+    <p data-reveal>她的经历在前，身份认知在后——不是先有一个立场，再去为它找证据；而是先把一件事踏踏实实做完，回头看时，发现专业与爱好、学业与身体，从来不是非此即彼。</p>
+    <p data-reveal>校园里常有一种说法：体育生更可能夺冠。这未必是偏见，也许只是对日常训练时间的朴素观察——毕竟每周四次训练的人，和偶尔动一下的人，本来就不在同样的准备状态里。</p>
+    <p data-reveal>她并不把这种说法当成对立面，也不急着纠正谁。她只是继续出现在操场上，把手感练出来，把盘接住。</p>
+
+    <figure class="frame" data-lightbox>
+      <img src="images/photo-05-spectators.jpg" alt="飞盘比赛现场，队友和观众在场边观看" loading="lazy">
+      <span class="frame__zoom" aria-hidden="true">ZOOM +</span>
+      <figcaption class="frame__cap"><span>比赛场边，队友们在场边助阵。</span><b>FRAME 05</b></figcaption>
+    </figure>
+  </section>
+
+  <!-- ============ 06 ============ -->
+  <section class="chapter" id="sec-06">
+    <header class="ch-head" data-reveal>
+      <div class="ch-head__row">
+        <span class="ch-head__num">06</span>
+        <span class="ch-head__label">MORE THAN ONE / 不止一个</span>
+      </div>
+      <h2>操场上不止她一个</h2>
+    </header>
+
+    <p data-reveal>小恩不是唯一一个。</p>
+    <p data-reveal>校园里，越来越多学生在专业学习之外，做着另一件与自己专业无关的事：文科生站上赛场，理科生拿起画笔，学经济的在排练厅里排戏。</p>
+
+    <p class="intro__label" data-reveal style="margin-top:20px">IDENTITY CARDS / 点击翻开另一面</p>
+    <div class="idcards" data-reveal>
+      <button class="idcard" type="button" aria-pressed="false" aria-label="身份卡 01：文科生，点击翻开另一面">
+        <span class="idcard__inner">
+          <span class="idcard__face idcard__front">
+            <span class="idcard__no">01</span>
+            <span class="idcard__mid"><span class="idcard__role">MAJOR / 专业</span><span class="idcard__name">文科生</span></span>
+            <span class="idcard__flip">点击翻开</span>
+          </span>
+          <span class="idcard__face idcard__back">
+            <span class="idcard__no">01</span>
+            <span class="idcard__mid"><span class="idcard__role">ON COURT / 场上</span><span class="idcard__name">站上赛场</span></span>
+            <span class="idcard__flip">专业之外的另一面</span>
+          </span>
+        </span>
+      </button>
+      <button class="idcard" type="button" aria-pressed="false" aria-label="身份卡 02：理科生，点击翻开另一面">
+        <span class="idcard__inner">
+          <span class="idcard__face idcard__front">
+            <span class="idcard__no">02</span>
+            <span class="idcard__mid"><span class="idcard__role">MAJOR / 专业</span><span class="idcard__name">理科生</span></span>
+            <span class="idcard__flip">点击翻开</span>
+          </span>
+          <span class="idcard__face idcard__back">
+            <span class="idcard__no">02</span>
+            <span class="idcard__mid"><span class="idcard__role">OFF CAMPUS / 画笔</span><span class="idcard__name">拿起画笔</span></span>
+            <span class="idcard__flip">专业之外的另一面</span>
+          </span>
+        </span>
+      </button>
+      <button class="idcard" type="button" aria-pressed="false" aria-label="身份卡 03：学经济的，点击翻开另一面">
+        <span class="idcard__inner">
+          <span class="idcard__face idcard__front">
+            <span class="idcard__no">03</span>
+            <span class="idcard__mid"><span class="idcard__role">MAJOR / 专业</span><span class="idcard__name">学经济的</span></span>
+            <span class="idcard__flip">点击翻开</span>
+          </span>
+          <span class="idcard__face idcard__back">
+            <span class="idcard__no">03</span>
+            <span class="idcard__mid"><span class="idcard__role">ON STAGE / 舞台</span><span class="idcard__name">排一台戏</span></span>
+            <span class="idcard__flip">专业之外的另一面</span>
+          </span>
+        </span>
+      </button>
+    </div>
+
+    <p data-reveal>这些事不写在课表上，也不算学分，却是他们确认自己的另一种方式——在分数和绩点之外，找到一件“我愿意每周四次出现在那里”的事。</p>
+    <p data-reveal>这件事的意义，或许不在于证明“文科生也能行”。那还是在用专业给一个人下注，只是把结论翻了个面。</p>
+
+    <blockquote class="pull pull--center" data-reveal>
+      <p>我们为什么要用一个专业，<br>去定义一个人的全部能力和生活方式？</p>
+    </blockquote>
+
+    <p data-reveal>广播电视学的学生可以跑位接盘，可以拿到团队赛亚军，也可以在赛后给自己打 8 分、给队友打 9 分。这些事之间没有矛盾，因为它们本来就不该被同一个标签框住。</p>
+    <p data-reveal>专业训练的是一种思维方式，兴趣安放的是一个人的热情，二者叠加，才是一个完整的人。</p>
+    <p data-reveal>对她而言，飞盘没有让她变成“另一个文科生”，只是让她成为更完整的自己。课桌前的她，和操场上的她，是同一个人——会写稿，也会跑位；会为了一次采访较真，也会为了练出手感反复投掷。</p>
+    <p data-reveal>兴趣不替谁证明什么，只是让人有机会在专业之外，再认识自己一次。</p>
+
+    <figure class="frame" data-lightbox>
+      <img src="images/photo-07-warmup.jpg" alt="操场上，飞盘队队员在热身" loading="lazy">
+      <span class="frame__zoom" aria-hidden="true">ZOOM +</span>
+      <figcaption class="frame__cap"><span>训练开始前，队员们在操场上热身。</span><b>FRAME 06</b></figcaption>
+    </figure>
+
+    <figure class="frame" data-lightbox>
+      <img src="images/photo-08-warmup.jpg" alt="操场上，队员们一起拉伸热身" loading="lazy">
+      <span class="frame__zoom" aria-hidden="true">ZOOM +</span>
+      <figcaption class="frame__cap"><span>傍晚的操场上，队员们一起热身。</span><b>FRAME 07</b></figcaption>
+    </figure>
+  </section>
+
+  <!-- ============ OUTRO ============ -->
+  <section class="outro" id="sec-end">
+    <img class="outro__leaf" src="images/deco-leaf.png" alt="">
+    <header class="outro__head" data-reveal>
+      <div class="ch-head__row">
+        <span class="ch-head__num" style="box-shadow:4px 4px 0 var(--orange)">END</span>
+        <span class="ch-head__label">OUTRO / 尾声</span>
+      </div>
+      <h2>天色暗下去，场灯亮起来</h2>
+    </header>
+
+    <p data-reveal>她还在这些身影里——跑位、接盘、出手，再跑位。没有人喊她的名字，也没有人在计分。飞盘在空中转着，落点谁也说不准，她追着它跑。</p>
+    <p data-reveal>采访结束时，记者说了一句“啊，谢谢同学”。她没再提那一分，也没有再说什么宏大的话。开场时那个“完美表现”，她到最后也没有接。</p>
+    <p data-reveal style="margin-bottom:0">她留给这场采访的，只有两个数字：</p>
+
+    <div class="final-score" data-reveal>
+      <div class="final-score__bg"></div>
+      <img class="final-score__frame" src="images/frame-green.png" alt="">
+      <div class="final-score__inner">
+        <span class="final-score__label">FINAL SCORE / 她留下的数字</span>
+        <div class="final-score__nums">
+          <div class="final-score__item"><small>给自己</small><b>8</b></div>
+          <span class="final-score__divider">/</span>
+          <div class="final-score__item"><small>给队友</small><b>9</b></div>
+        </div>
+        <p class="final-score__cap">给自己的 8 分，给队友的 9 分。</p>
+      </div>
+    </div>
+
+    <p data-reveal>一个把分数让给别人、把自己算进队伍里的人，大概从来没想过要向谁证明什么。她只是每周四次地走向操场，练她的手感，接她的飞盘——然后在某个傍晚，作为操场上那个普通的身影，和同伴一起，把一个盘传向下一个空位。</p>
+    <p class="end-mark" data-reveal>END</p>
+
+    <div class="log" data-reveal data-wish>
+      <img class="log__deco log__deco--pink" src="images/deco-pink-wave.png" alt="">
+      <img class="log__deco log__deco--yellow" src="images/deco-yellow-wave.png" alt="">
+      <img class="log__deco log__deco--blue" src="images/deco-blue-wave.png" alt="">
+      <img class="log__deco log__deco--ysq" src="images/deco-yellow-squiggle.png" alt="">
+      <img class="log__deco log__deco--gsq" src="images/deco-green-squiggle.png" alt="">
+      <div class="log__head"><span>TRAINING LOG</span><b>你的训练日志</b></div>
+      <p class="log__q">留给你一个问题：</p>
+      <p class="log__big">有没有一件“不写在课表上，却愿意每周四次去做”的事？</p>
+      <form class="log__form" data-wish-form>
+        <input type="text" name="wish" maxlength="24" placeholder="写下一件愿意每周四次做的事" aria-label="写下一件你愿意每周四次去做的事" autocomplete="off" required>
+        <button class="btn" type="submit">记下</button>
+      </form>
+      <p class="log__examples">例如：画画 / 跑步 / 拍片 / 排练 / 志愿服务</p>
+      <div class="log__entries" data-wish-wall aria-live="polite"></div>
+      <p class="log__thanks" data-wish-thanks hidden>愿你也有一件，愿意每周四次奔向的事。</p>
+    </div>
+
+    <footer class="credits" data-reveal>
+      <p class="credits__from">原文来源 · 微信公众号</p>
+      <p class="credits__title">《别着急给文科生下定义，她先把盘接住了再说》</p>
+      <p class="credits__link"><a href="https://mp.weixin.qq.com/s/ilBVIGtvM92vD1APQ3A1VQ" target="_blank" rel="noopener">查看原文 →</a></p>
+      <p class="credits__note">本页面为原文的交互排版优化版，文字与图片均来自原文。</p>
+    </footer>
+  </section>
+</main>
+
+<!-- ============ BOTTOM BAR ============ -->
+<div class="wechat-bar" role="group" aria-label="文章操作">
+  <button class="wechat-bar__btn" type="button" data-like aria-pressed="false" aria-label="点赞">
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 6.6a5 5 0 0 0-7.1 0L12 8.3l-1.7-1.7a5 5 0 0 0-7.1 7.1l1.7 1.7L12 22l7.1-6.6 1.7-1.7a5 5 0 0 0 0-7.1z"/></svg>
+    <span data-like-label>赞</span>
+  </button>
+  <button class="wechat-bar__btn" type="button" data-wow aria-pressed="false" aria-label="在看">
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6L3.4 9.5l6-.8L12 3.2z"/></svg>
+    <span data-wow-label>在看</span>
+  </button>
+  <button class="wechat-bar__btn" type="button" data-share aria-label="分享">
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M12 4l-4 4M12 4l4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>
+    <span>分享</span>
+  </button>
+  <button class="wechat-bar__btn" type="button" data-top aria-label="回到顶部">
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V6M12 6l-5 5M12 6l5 5"/></svg>
+    <span>顶部</span>
+  </button>
+</div>
+
+<!-- ============ LIGHTBOX ============ -->
+<div class="lightbox" data-lightbox-modal hidden role="dialog" aria-modal="true" aria-label="图片预览">
+  <div class="lightbox__bar">
+    <span data-lightbox-index>01 / 07</span>
+    <button class="lightbox__close" type="button" data-lightbox-close aria-label="关闭预览">关闭 ×</button>
+  </div>
+  <button class="lightbox__nav lightbox__nav--prev" type="button" data-lightbox-prev aria-label="上一张">←</button>
+  <figure class="lightbox__figure">
+    <img src="" alt="" data-lightbox-img>
+    <figcaption data-lightbox-cap></figcaption>
+  </figure>
+  <button class="lightbox__nav lightbox__nav--next" type="button" data-lightbox-next aria-label="下一张">→</button>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var doc = document.documentElement;
+  var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  function $(sel, ctx) { return (ctx || document).querySelector(sel); }
+  function $$(sel, ctx) { return Array.prototype.slice.call((ctx || document).querySelectorAll(sel)); }
+
+  /* ---------- marquee pause when reduced motion (CSS handles) ---------- */
+
+  /* ---------- progress + chapter ---------- */
+  var progressBar = $('#progressBar');
+  var topbar = $('.topbar');
+  var menuToggle = $('[data-menu-toggle]');
+  var chapterMenu = $('#chapterMenu');
+  var chapterLabel = $('[data-chapter-label]');
+  var menuLinks = $$('#chapterMenu a');
+  var sections = menuLinks.map(function (a) {
+    return document.getElementById((a.getAttribute('href') || '').slice(1));
+  }).filter(Boolean);
+  var currentId = '';
+
+  function updateProgress() {
+    if (!progressBar) return;
+    var max = doc.scrollHeight - window.innerHeight;
+    var p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+    progressBar.style.width = (p * 100).toFixed(2) + '%';
+  }
+
+  function updateNav() {
+    if (!sections.length) return;
+    var mid = window.innerHeight * 0.45;
+    var current = sections[0];
+    for (var i = 0; i < sections.length; i++) {
+      var r = sections[i].getBoundingClientRect();
+      if (r.top <= mid && r.bottom > mid) { current = sections[i]; break; }
+    }
+    if (window.innerHeight + window.scrollY >= doc.scrollHeight - 4) {
+      current = sections[sections.length - 1];
+    }
+    if (current.id === currentId) return;
+    currentId = current.id;
+    var activeLink = null;
+    menuLinks.forEach(function (a) {
+      var on = a.getAttribute('href') === '#' + current.id;
+      a.classList.toggle('is-active', on);
+      if (on) activeLink = a;
+    });
+    if (activeLink && chapterLabel) {
+      chapterLabel.textContent = activeLink.dataset.label || activeLink.textContent.trim();
+    }
+  }
+
+  var ticking = false;
+  function onScroll() {
+    if (ticking) return;
+    ticking = true;
+    window.requestAnimationFrame(function () {
+      updateProgress();
+      updateNav();
+      ticking = false;
+    });
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  updateProgress();
+  updateNav();
+
+  /* ---------- chapter menu ---------- */
+  function closeMenu() {
+    if (!chapterMenu) return;
+    chapterMenu.hidden = true;
+    if (menuToggle) menuToggle.setAttribute('aria-expanded', 'false');
+  }
+  if (menuToggle && chapterMenu) {
+    menuToggle.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var open = chapterMenu.hidden;
+      chapterMenu.hidden = !open;
+      menuToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    chapterMenu.addEventListener('click', function (e) {
+      if (e.target.closest && e.target.closest('a')) closeMenu();
+    });
+    document.addEventListener('click', function (e) {
+      if (!chapterMenu.hidden && topbar && !topbar.contains(e.target)) closeMenu();
+    });
+  }
+
+  /* ---------- reveal on scroll ---------- */
+  var revealEls = $$('[data-reveal]');
+  if (!('IntersectionObserver' in window) || reduceMotion) {
+    revealEls.forEach(function (el) { el.classList.add('is-visible'); });
+  } else {
+    var revealIO = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          revealIO.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -5% 0px' });
+    revealEls.forEach(function (el) { revealIO.observe(el); });
+  }
+
+  /* ---------- counters ---------- */
+  function runCounter(el) {
+    if (el.dataset.done === '1') return;
+    el.dataset.done = '1';
+    var target = parseInt(el.dataset.countTo || '0', 10) || 0;
+    if (reduceMotion) { el.textContent = String(target); return; }
+    var startTs = null;
+    var duration = 850;
+    function tick(ts) {
+      if (startTs === null) startTs = ts;
+      var p = Math.min(1, (ts - startTs) / duration);
+      var eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = String(Math.round(target * eased));
+      if (p < 1) window.requestAnimationFrame(tick);
+      else el.textContent = String(target);
+    }
+    window.requestAnimationFrame(tick);
+  }
+  var counterEls = $$('[data-counter]');
+  if (!('IntersectionObserver' in window) || reduceMotion) {
+    counterEls.forEach(function (el) {
+      el.dataset.done = '1';
+      el.textContent = el.dataset.countTo || el.textContent;
+    });
+  } else {
+    var counterIO = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          runCounter(entry.target);
+          counterIO.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.4 });
+    counterEls.forEach(function (el) { counterIO.observe(el); });
+  }
+
+  /* ---------- timeline ---------- */
+  $$('[data-timeline]').forEach(function (tl) {
+    var nodes = $$('[data-step]', tl);
+    var panels = $$('[data-panel]', tl);
+    nodes.forEach(function (node) {
+      node.addEventListener('click', function () {
+        var idx = node.dataset.step;
+        nodes.forEach(function (n) {
+          var active = n === node;
+          n.classList.toggle('is-active', active);
+          n.setAttribute('aria-pressed', active ? 'true' : 'false');
+          n.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        panels.forEach(function (p) {
+          p.classList.toggle('is-active', p.dataset.panel === idx);
+        });
+      });
+    });
+  });
+
+  /* ---------- quiz ---------- */
+  $$('[data-quiz]').forEach(function (quiz) {
+    var opts = $$('[data-choice]', quiz);
+    var feedback = $('[data-quiz-feedback]', quiz);
+    var answer = $('[data-quiz-answer]', quiz);
+    opts.forEach(function (opt) {
+      opt.addEventListener('click', function () {
+        if (opt.disabled) return;
+        if (opt.dataset.choice === 'b') {
+          opts.forEach(function (o) {
+            o.disabled = true;
+            o.classList.remove('is-wrong');
+            if (o === opt) o.classList.add('is-correct');
+          });
+          feedback.textContent = '答对了。她的挫折，不在体能。';
+          feedback.className = 'quiz__feedback is-ok';
+          if (answer) answer.hidden = false;
+        } else {
+          opt.classList.remove('is-wrong');
+          void opt.offsetWidth;
+          opt.classList.add('is-wrong');
+          feedback.textContent = '很多人都会这么猜。但她的答案不在体能上，再想想？';
+          feedback.className = 'quiz__feedback is-hint';
+        }
+      });
+    });
+  });
+
+  /* ---------- catch the disc ---------- */
+  $$('[data-catch]').forEach(function (box) {
+    var btn = $('[data-catch-btn]', box);
+    var field = $('.arena__field', box);
+    var reveal = $('[data-catch-reveal]', box);
+    var flying = false;
+    btn.addEventListener('click', function () {
+      if (flying || !field) return;
+      flying = true;
+      box.classList.remove('is-caught');
+      void field.offsetWidth;
+      field.classList.add('is-flying');
+      btn.disabled = true;
+      var finished = false;
+      function finish() {
+        if (finished) return;
+        finished = true;
+        field.classList.remove('is-flying');
+        field.removeEventListener('animationend', finish);
+        box.classList.add('is-caught');
+        if (reveal) reveal.hidden = false;
+        btn.disabled = false;
+        btn.textContent = '再接一次';
+        flying = false;
+      }
+      if (reduceMotion) {
+        window.setTimeout(finish, 30);
+      } else {
+        field.addEventListener('animationend', finish);
+        window.setTimeout(finish, 1200);
+      }
+    });
+  });
+
+  /* ---------- score board ---------- */
+  $$('[data-score]').forEach(function (box) {
+    var range = $('input[type="range"]', box);
+    var out = $('output', box);
+    var btn = $('[data-score-btn]', box);
+    var answer = $('[data-score-answer]', box);
+    function paintRange() {
+      if (!range) return;
+      var min = Number(range.min) || 1;
+      var max = Number(range.max) || 10;
+      var val = Number(range.value);
+      if (out) out.textContent = String(val);
+      range.style.setProperty('--fill', (((val - min) / (max - min)) * 100) + '%');
+    }
+    if (range) {
+      range.addEventListener('input', paintRange);
+      paintRange();
+    }
+    btn.addEventListener('click', function () {
+      if (!answer) return;
+      answer.hidden = false;
+      btn.disabled = true;
+      btn.textContent = '答案已揭晓';
+      $$('[data-counter]', answer).forEach(runCounter);
+    });
+  });
+
+  /* ---------- tear label ---------- */
+  $$('[data-tagbox]').forEach(function (box) {
+    var main = $('[data-tag-main]', box);
+    var cloud = $('[data-tag-cloud]', box);
+    var result = $('[data-tag-result]', box);
+    var hint = $('[data-tag-hint]', box);
+    main.addEventListener('click', function () {
+      var open = box.classList.toggle('is-open');
+      main.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (cloud) cloud.setAttribute('aria-hidden', open ? 'false' : 'true');
+      if (result) result.hidden = !open;
+      if (hint) hint.textContent = open ? '再点一下，把标签收回去' : '点击黑色标签，把它撕开';
+    });
+  });
+
+  /* ---------- identity cards ---------- */
+  $$('.idcard').forEach(function (card) {
+    card.addEventListener('click', function () {
+      var pressed = card.getAttribute('aria-pressed') === 'true';
+      card.setAttribute('aria-pressed', pressed ? 'false' : 'true');
+    });
+  });
+
+  /* ---------- training log (wish wall) ---------- */
+  $$('[data-wish]').forEach(function (box) {
+    var form = $('[data-wish-form]', box);
+    var input = $('input', form);
+    var wall = $('[data-wish-wall]', box);
+    var thanks = $('[data-wish-thanks]', box);
+    function makeRow(val) {
+      var row = document.createElement('div');
+      row.className = 'log__entry';
+      var no = document.createElement('span');
+      no.className = 'log__no';
+      var check = document.createElement('span');
+      check.className = 'log__check';
+      check.setAttribute('aria-hidden', 'true');
+      var text = document.createElement('span');
+      text.className = 'log__text';
+      text.textContent = val;
+      row.appendChild(no);
+      row.appendChild(check);
+      row.appendChild(text);
+      wall.appendChild(row);
+      var count = $$('.log__entry', wall).length;
+      no.textContent = String(count).padStart(2, '0');
+    }
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var val = (input.value || '').trim();
+      if (!val) { input.focus(); return; }
+      var existing = $$('.log__entry .log__text', wall).filter(function (t) {
+        return t.textContent === val;
+      })[0];
+      if (existing) {
+        var row = existing.closest('.log__entry');
+        if (row) {
+          row.style.animation = 'none';
+          void row.offsetWidth;
+          row.style.animation = '';
+        }
+        input.value = '';
+        return;
+      }
+      makeRow(val);
+      input.value = '';
+      if (thanks) thanks.hidden = false;
+    });
+  });
+
+  /* ---------- lightbox ---------- */
+  var figures = $$('figure[data-lightbox]');
+  var lightbox = $('[data-lightbox-modal]');
+  if (figures.length && lightbox) {
+    var lbImg = $('[data-lightbox-img]', lightbox);
+    var lbCap = $('[data-lightbox-cap]', lightbox);
+    var lbIdx = $('[data-lightbox-index]', lightbox);
+    var lbClose = $('[data-lightbox-close]', lightbox);
+    var lbPrev = $('[data-lightbox-prev]', lightbox);
+    var lbNext = $('[data-lightbox-next]', lightbox);
+    var currentIdx = 0;
+    var lastFocus = null;
+
+    function captionOf(fig) {
+      var cap = fig.querySelector('figcaption');
+      if (!cap) return '';
+      var clone = cap.cloneNode(true);
+      $$('b', clone).forEach(function (b) { b.remove(); });
+      return clone.textContent.trim();
+    }
+    function pad2(n) { return (n < 10 ? '0' : '') + n; }
+    function renderLightbox() {
+      var fig = figures[currentIdx];
+      var img = fig.querySelector('img');
+      if (!img || !lbImg) return;
+      lbImg.src = img.currentSrc || img.src;
+      lbImg.alt = img.alt || '';
+      if (lbCap) lbCap.textContent = captionOf(fig);
+      if (lbIdx) lbIdx.textContent = pad2(currentIdx + 1) + ' / ' + pad2(figures.length);
+    }
+    function openLightbox(idx) {
+      currentIdx = (idx + figures.length) % figures.length;
+      lastFocus = document.activeElement;
+      renderLightbox();
+      lightbox.hidden = false;
+      document.body.classList.add('is-locked');
+      if (chapterMenu) closeMenu();
+      if (lbClose) lbClose.focus();
+    }
+    function closeLightbox() {
+      lightbox.hidden = true;
+      document.body.classList.remove('is-locked');
+      if (lastFocus && lastFocus.focus) lastFocus.focus();
+    }
+    function stepLightbox(dir) {
+      currentIdx = (currentIdx + dir + figures.length) % figures.length;
+      renderLightbox();
+    }
+    figures.forEach(function (fig, i) {
+      var cap = captionOf(fig);
+      fig.tabIndex = 0;
+      fig.setAttribute('role', 'button');
+      fig.setAttribute('aria-label', '放大图片' + (cap ? '：' + cap : ''));
+      fig.addEventListener('click', function () { openLightbox(i); });
+      fig.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openLightbox(i);
+        }
+      });
+    });
+    if (lbClose) lbClose.addEventListener('click', closeLightbox);
+    if (lbPrev) lbPrev.addEventListener('click', function () { stepLightbox(-1); });
+    if (lbNext) lbNext.addEventListener('click', function () { stepLightbox(1); });
+    lightbox.addEventListener('click', function (e) {
+      if (e.target === lightbox) closeLightbox();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (lightbox.hidden) return;
+      if (e.key === 'Escape') closeLightbox();
+      else if (e.key === 'ArrowLeft') stepLightbox(-1);
+      else if (e.key === 'ArrowRight') stepLightbox(1);
+    });
+  }
+
+  /* ---------- escape for menu ---------- */
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeMenu();
+  });
+
+  /* ---------- toast ---------- */
+  var toastEl = $('#toast');
+  var toastTimer = null;
+  function toast(msg) {
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.classList.add('is-show');
+    if (toastTimer) window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(function () {
+      toastEl.classList.remove('is-show');
+    }, 2200);
+  }
+
+  /* ---------- bottom bar ---------- */
+  $$('[data-like]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var on = btn.getAttribute('aria-pressed') === 'true';
+      btn.setAttribute('aria-pressed', on ? 'false' : 'true');
+      btn.classList.toggle('is-on', !on);
+      var label = $('[data-like-label]', btn);
+      if (label) label.textContent = on ? '赞' : '已赞';
+      if (!on) toast('已点赞');
+    });
+  });
+  $$('[data-wow]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var on = btn.getAttribute('aria-pressed') === 'true';
+      btn.setAttribute('aria-pressed', on ? 'false' : 'true');
+      btn.classList.toggle('is-on', !on);
+      var label = $('[data-wow-label]', btn);
+      if (label) label.textContent = on ? '在看' : '已推荐';
+      if (!on) toast('已点“在看”');
+    });
+  });
+  function legacyCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-9999px';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }).catch(function () {
+        return legacyCopy(text);
+      });
+    }
+    return Promise.resolve(legacyCopy(text));
+  }
+  $$('[data-share]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      copyText(location.href).then(function (ok) {
+        toast(ok ? '链接已复制，去分享给朋友吧' : '请复制浏览器地址栏的链接分享');
+      });
+    });
+  });
+  $$('[data-top]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+    });
+  });
+})();
+</script>
+</body>
+</html>
